@@ -90,7 +90,7 @@ pub fn add_v2_certificate_header(
 }
 
 fn cbor_encode(value: &impl Serialize) -> Vec<u8> {
-    let mut serializer = serde_cbor::Serializer::new(Vec::new());
+    let mut serializer = serde_cbor_2::Serializer::new(Vec::new());
     serializer
         .self_describe()
         .expect("Failed to self describe CBOR");

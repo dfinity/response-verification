@@ -49,13 +49,13 @@ fn spec_example() {
     // Check CBOR serialization, and that the CBOR is read back.
     #[cfg(feature = "serde")]
     {
-        let cbor = serde_cbor::to_vec(&tree).unwrap();
+        let cbor = serde_cbor_2::to_vec(&tree).unwrap();
         assert_eq!(
             hex::encode(&cbor),
             "8301830183024161830183018302417882034568656c6c6f810083024179820345776f726c6483024162820344676f6f648301830241638100830241648203476d6f726e696e67"
         );
         assert_eq!(
-            serde_cbor::from_slice::<HashTree<Vec<u8>>>(&cbor).unwrap(),
+            serde_cbor_2::from_slice::<HashTree<Vec<u8>>>(&cbor).unwrap(),
             tree
         );
     }
@@ -97,7 +97,7 @@ fn spec_example_pruned() {
     // Check CBOR serialization, as in the spec, and that the CBOR is read back.
     #[cfg(feature = "serde")]
     {
-        let cbor = serde_cbor::to_vec(&tree).unwrap();
+        let cbor = serde_cbor_2::to_vec(&tree).unwrap();
         assert_eq!(
             hex::encode(&cbor),
             concat!(
@@ -112,7 +112,7 @@ fn spec_example_pruned() {
             )
         );
         assert_eq!(
-            serde_cbor::from_slice::<HashTree<Vec<u8>>>(&cbor).unwrap(),
+            serde_cbor_2::from_slice::<HashTree<Vec<u8>>>(&cbor).unwrap(),
             tree
         );
     }

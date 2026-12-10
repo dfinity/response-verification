@@ -21,7 +21,7 @@ pub fn hex_decode(data: &str) -> Vec<u8> {
 }
 
 pub fn cbor_encode<T: Serialize>(payload: &T) -> Vec<u8> {
-    let mut serializer = serde_cbor::Serializer::new(Vec::new());
+    let mut serializer = serde_cbor_2::Serializer::new(Vec::new());
     serializer.self_describe().unwrap();
     payload.serialize(&mut serializer).unwrap();
     serializer.into_inner()

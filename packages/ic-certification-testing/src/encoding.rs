@@ -2,7 +2,7 @@ use crate::error::{CertificationTestError, CertificationTestResult};
 use serde::Serialize;
 
 pub(crate) fn serialize_to_cbor<T: Serialize>(payload: &T) -> Vec<u8> {
-    let mut serializer = serde_cbor::Serializer::new(Vec::new());
+    let mut serializer = serde_cbor_2::Serializer::new(Vec::new());
     serializer.self_describe().unwrap();
     payload.serialize(&mut serializer).unwrap();
     serializer.into_inner()

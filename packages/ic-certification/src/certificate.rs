@@ -298,22 +298,22 @@ mod tests {
     #[track_caller]
     fn assert_decoded_from(cbor: &[u8], certificate: &Certificate<Vec<u8>>) {
         let owned: Certificate<Vec<u8>> =
-            serde_cbor::from_slice(cbor).expect("Failed to decode certificate from cbor");
+            serde_cbor_2::from_slice(cbor).expect("Failed to decode certificate from cbor");
         assert_eq!(&owned, certificate);
 
         let borrowed: Certificate<&[u8]> =
-            serde_cbor::from_slice(cbor).expect("Failed to decode certificate from cbor");
+            serde_cbor_2::from_slice(cbor).expect("Failed to decode certificate from cbor");
         assert_eq!(borrowed.signature, certificate.signature.as_slice());
-        assert_eq!(serde_cbor::to_vec(&borrowed).unwrap(), cbor);
+        assert_eq!(serde_cbor_2::to_vec(&borrowed).unwrap(), cbor);
 
         let cow: Certificate<Cow<[u8]>> =
-            serde_cbor::from_slice(cbor).expect("Failed to decode certificate from cbor");
+            serde_cbor_2::from_slice(cbor).expect("Failed to decode certificate from cbor");
         assert!(matches!(cow.signature, Cow::Borrowed(_)));
         if let Some(delegation) = &cow.delegation {
             assert!(matches!(delegation.subnet_id, Cow::Borrowed(_)));
             assert!(matches!(delegation.certificate, Cow::Borrowed(_)));
         }
-        assert_eq!(serde_cbor::to_vec(&cow).unwrap(), cbor);
+        assert_eq!(serde_cbor_2::to_vec(&cow).unwrap(), cbor);
     }
 
     #[test]
@@ -328,7 +328,7 @@ mod tests {
         };
 
         let cbor_bytes =
-            serde_cbor::to_vec(&certificate).expect("Failed to encode certificate to cbor");
+            serde_cbor_2::to_vec(&certificate).expect("Failed to encode certificate to cbor");
         let cbor_hex = hex::encode(&cbor_bytes);
 
         assert_eq!(cbor_hex, "a264747265658301830183024161830183018302417882034568656c6c6f810083024179820345776f726c6483024162820344676f6f648301830241638100830241648203476d6f726e696e67697369676e617475726546010203040506");
@@ -351,7 +351,7 @@ mod tests {
         };
 
         let cbor_bytes =
-            serde_cbor::to_vec(&certificate).expect("Failed to encode certificate to cbor");
+            serde_cbor_2::to_vec(&certificate).expect("Failed to encode certificate to cbor");
         let cbor_hex = hex::encode(&cbor_bytes);
 
         assert_eq!(cbor_hex, "a364747265658301830183024161830183018302417882034568656c6c6f810083024179820345776f726c6483024162820344676f6f648301830241638100830241648203476d6f726e696e67697369676e6174757265460102030405066a64656c65676174696f6ea2697375626e65745f6964460708090a0b0c6b6365727469666963617465460d0e0f101112");

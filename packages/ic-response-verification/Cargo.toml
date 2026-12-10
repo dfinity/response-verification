@@ -41,7 +41,6 @@ hex.workspace = true
 urlencoding.workspace = true
 
 [dev-dependencies]
-serde_cbor.workspace = true
 wasm-bindgen-test.workspace = true
 ic-certification.workspace = true
 candid.workspace = true
