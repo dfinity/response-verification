@@ -1,3 +1,11 @@
+## 4.0.2 (2026-12-11)
+
+### Fix
+
+- **deps**: replace the unmaintained `serde_cbor` with `serde_cbor_2`
+  (RUSTSEC-2021-0127). The published crates' dependency trees now need
+  Rust 1.81 or newer.
+
 ## 4.0.1 (2026-10-28)
 
 ### Fix
