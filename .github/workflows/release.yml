@@ -4,10 +4,19 @@ on:
   push:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
+  # Finishes a release that stopped partway. Every step skips what is already
+  # published, so this can be run again for the same tag.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to publish, e.g. 4.0.2'
+        required: true
+        type: string
 
 env:
   SCCACHE_GHA_ENABLED: 'true'
   RUSTC_WRAPPER: 'sccache'
+  VERSION: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   release:
@@ -18,9 +27,17 @@ jobs:
       contents: write
       id-token: write
     steps:
+      - name: Check version
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$VERSION' is not a release tag of the form X.Y.Z"
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
+          ref: refs/tags/${{ env.VERSION }}
           fetch-depth: 0
 
       - name: Acquire short-lived crates.io token
@@ -58,13 +75,53 @@ jobs:
 
       - name: Generate release notes
         uses: dfinity/ci-tools/actions/generate-release-notes@afeee4fbdc0683a88ec5a74ed7f59a2ce0e833ad # main
+        with:
+          version: ${{ env.VERSION }}
+
+        # Sets `<crate>=true` or `<package>=true` for each crate or NPM package
+        # whose version is already published, so the steps below skip it. For a
+        # crate that is already published, it downloads the published .crate file
+        # into target/package, where `cargo publish` would have left it, for the
+        # GitHub release.
+      - name: Check what is already published
+        id: published
+        run: |
+          set -euo pipefail
+          mkdir -p target/package
+          for crate in ic-representation-independent-hash ic-certification ic-http-certification \
+                       ic-cbor ic-certificate-verification ic-response-verification ic-asset-certification; do
+            status=$(curl -sS -o /dev/null -w '%{http_code}' \
+              -A 'dfinity/response-verification release workflow' \
+              "https://crates.io/api/v1/crates/$crate/$VERSION")
+            case "$status" in
+              200)
+                echo "$crate $VERSION is already on crates.io"
+                curl -sSfL -o "target/package/$crate-$VERSION.crate" \
+                  "https://static.crates.io/crates/$crate/$crate-$VERSION.crate"
+                echo "$crate=true" >> "$GITHUB_OUTPUT"
+                ;;
+              404) echo "$crate=false" >> "$GITHUB_OUTPUT" ;;
+              *) echo "::error::crates.io returned HTTP $status for $crate $VERSION"; exit 1 ;;
+            esac
+          done
+          for package in certification-testing certificate-verification response-verification; do
+            # `npm view` prints nothing for a version that doesn't exist.
+            if [ -n "$(npm view "@dfinity/$package@$VERSION" version 2>/dev/null || true)" ]; then
+              echo "@dfinity/$package $VERSION is already on npm"
+              echo "$package=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$package=false" >> "$GITHUB_OUTPUT"
+            fi
+          done
 
       - name: Release ic-representation-independent-hash Cargo crate
+        if: steps.published.outputs.ic-representation-independent-hash != 'true'
         run: cargo publish -p ic-representation-independent-hash
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 
       - name: Release ic-certification Cargo crate
+        if: steps.published.outputs.ic-certification != 'true'
         run: cargo publish -p ic-certification
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
@@ -83,6 +140,7 @@ jobs:
       #     CRATES_TOKEN: ${{ secrets.CRATES_TOKEN }}
 
       - name: Release ic-http-certification Cargo crate
+        if: steps.published.outputs.ic-http-certification != 'true'
         run: cargo publish -p ic-http-certification
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
@@ -92,17 +150,20 @@ jobs:
         run: npm pack --pack-destination ../../
 
       - name: Release @dfinity/certification-testing NPM package
+        if: steps.published.outputs.certification-testing != 'true'
         working-directory: packages/ic-certification-testing-wasm
         run: npm publish --access public
         env:
           NPM_CONFIG_PROVENANCE: 'true'
 
       - name: Release ic-cbor Cargo crate
+        if: steps.published.outputs.ic-cbor != 'true'
         run: cargo publish -p ic-cbor
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 
       - name: Release ic-certificate-verification Cargo crate
+        if: steps.published.outputs.ic-certificate-verification != 'true'
         run: cargo publish -p ic-certificate-verification
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
@@ -112,12 +173,14 @@ jobs:
         run: npm pack --pack-destination ../../
 
       - name: Release @dfinity/certificate-verification NPM package
+        if: steps.published.outputs.certificate-verification != 'true'
         working-directory: packages/certificate-verification-js
         run: npm publish --access public
         env:
           NPM_CONFIG_PROVENANCE: 'true'
 
       - name: Release ic-response-verification Cargo crate
+        if: steps.published.outputs.ic-response-verification != 'true'
         run: cargo publish -p ic-response-verification
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
@@ -127,12 +190,14 @@ jobs:
         run: npm pack --pack-destination ../../
 
       - name: Release @dfinity/response-verification NPM package
+        if: steps.published.outputs.response-verification != 'true'
         working-directory: packages/ic-response-verification-wasm
         run: npm publish --access public
         env:
           NPM_CONFIG_PROVENANCE: 'true'
 
       - name: Release ic-asset-certification Cargo crate
+        if: steps.published.outputs.ic-asset-certification != 'true'
         run: cargo publish -p ic-asset-certification
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
@@ -141,15 +206,18 @@ jobs:
         uses: ncipollo/release-action@b7eabc95ff50cbeeedec83973935c8f306dfcd0b # v1.20.0
         with:
           artifacts: >
-            target/package/ic-certification-${{ github.ref_name }}.crate,
-            target/package/ic-http-certification-${{ github.ref_name }}.crate,
-            target/package/ic-representation-independent-hash-${{ github.ref_name }}.crate,
-            target/package/ic-cbor-${{ github.ref_name }}.crate,
-            target/package/ic-certificate-verification-${{ github.ref_name }}.crate,
-            target/package/ic-response-verification-${{ github.ref_name }}.crate,
-            dfinity-certification-testing-${{ github.ref_name }}.tgz,
-            dfinity-certificate-verification-${{ github.ref_name }}.tgz,
-            dfinity-response-verification-${{ github.ref_name }}.tgz
+            target/package/ic-certification-${{ env.VERSION }}.crate,
+            target/package/ic-http-certification-${{ env.VERSION }}.crate,
+            target/package/ic-representation-independent-hash-${{ env.VERSION }}.crate,
+            target/package/ic-cbor-${{ env.VERSION }}.crate,
+            target/package/ic-certificate-verification-${{ env.VERSION }}.crate,
+            target/package/ic-response-verification-${{ env.VERSION }}.crate,
+            dfinity-certification-testing-${{ env.VERSION }}.tgz,
+            dfinity-certificate-verification-${{ env.VERSION }}.tgz,
+            dfinity-response-verification-${{ env.VERSION }}.tgz
           bodyFile: 'RELEASE_NOTES.md'
-          tag: '${{ github.ref_name }}'
+          tag: '${{ env.VERSION }}'
           commit: 'main'
+          # Lets a run that finishes a stopped release update a GitHub release
+          # that an earlier run already created.
+          allowUpdates: true
