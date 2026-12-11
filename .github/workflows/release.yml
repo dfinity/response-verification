@@ -82,7 +82,8 @@ jobs:
         # whose version is already published, so the steps below skip it. For a
         # crate that is already published, it downloads the published .crate file
         # into target/package, where `cargo publish` would have left it, for the
-        # GitHub release.
+        # GitHub release. Only a 404 counts as unpublished: any other answer from
+        # either registry fails the run instead of trying to publish again.
       - name: Check what is already published
         id: published
         run: |
@@ -105,13 +106,16 @@ jobs:
             esac
           done
           for package in certification-testing certificate-verification response-verification; do
-            # `npm view` prints nothing for a version that doesn't exist.
-            if [ -n "$(npm view "@dfinity/$package@$VERSION" version 2>/dev/null || true)" ]; then
-              echo "@dfinity/$package $VERSION is already on npm"
-              echo "$package=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "$package=false" >> "$GITHUB_OUTPUT"
-            fi
+            status=$(curl -sS -o /dev/null -w '%{http_code}' \
+              "https://registry.npmjs.org/@dfinity%2f$package/$VERSION")
+            case "$status" in
+              200)
+                echo "@dfinity/$package $VERSION is already on npm"
+                echo "$package=true" >> "$GITHUB_OUTPUT"
+                ;;
+              404) echo "$package=false" >> "$GITHUB_OUTPUT" ;;
+              *) echo "::error::npm returned HTTP $status for @dfinity/$package $VERSION"; exit 1 ;;
+            esac
           done
 
       - name: Release ic-representation-independent-hash Cargo crate
