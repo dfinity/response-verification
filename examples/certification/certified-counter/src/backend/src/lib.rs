@@ -43,7 +43,7 @@ fn get_count_witness() -> anyhow::Result<Vec<u8>> {
     TREE.with(|tree| {
         let tree = tree.borrow();
         let mut witness = vec![];
-        let mut witness_serializer = serde_cbor::Serializer::new(&mut witness);
+        let mut witness_serializer = serde_cbor_2::Serializer::new(&mut witness);
 
         witness_serializer.self_describe()?;
 

@@ -12,5 +12,5 @@ candid.workspace = true
 ic-cdk.workspace = true
 ic-certification = { workspace = true, features = ["serde"] }
 serde.workspace = true
-serde_cbor.workspace = true
+serde_cbor_2.workspace = true
 sha2.workspace = true

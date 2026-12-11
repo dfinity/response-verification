@@ -391,9 +391,9 @@ dependencies = [
  "anyhow",
  "candid",
  "ic-cdk",
- "ic-certification 4.0.1",
+ "ic-certification 4.0.2",
  "serde",
- "serde_cbor",
+ "serde_cbor_2",
  "sha2 0.10.9",
 ]
 
@@ -546,6 +546,12 @@ name = "crossbeam-utils"
 version = "0.8.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0a5c400df2834b80a4c3327b3aad3a4c4cd4de0629063962b03235697506a28"
+
+[[package]]
+name = "crunchy"
+version = "0.2.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
 
 [[package]]
 name = "crypto-bigint"
@@ -1139,6 +1145,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1b43ede17f21864e81be2fa654110bf1e793774238d86ef8555c37e6519c0403"
 
 [[package]]
+name = "half"
+version = "2.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b"
+dependencies = [
+ "cfg-if",
+ "crunchy",
+ "zerocopy",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.14.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1439,12 +1456,12 @@ dependencies = [
 
 [[package]]
 name = "ic-asset-certification"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "assert_matches",
  "globset",
  "http",
- "ic-certification 4.0.1",
+ "ic-certification 4.0.2",
  "ic-certification-testing",
  "ic-http-certification",
  "ic-response-verification",
@@ -1503,10 +1520,10 @@ dependencies = [
 
 [[package]]
 name = "ic-cbor"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "candid",
- "ic-certification 4.0.1",
+ "ic-certification 4.0.2",
  "ic-response-verification-test-utils",
  "leb128",
  "nom",
@@ -1558,12 +1575,12 @@ dependencies = [
 
 [[package]]
 name = "ic-certificate-verification"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "cached 0.54.0",
  "candid",
  "ic-cbor",
- "ic-certification 4.0.1",
+ "ic-certification 4.0.2",
  "ic-certification-testing",
  "ic-response-verification-test-utils",
  "ic-types",
@@ -1591,19 +1608,19 @@ dependencies = [
 
 [[package]]
 name = "ic-certification"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "hex",
  "rstest",
  "serde",
  "serde_bytes",
- "serde_cbor",
+ "serde_cbor_2",
  "sha2 0.10.9",
 ]
 
 [[package]]
 name = "ic-certification-testing"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "console_error_panic_hook",
  "getrandom 0.2.17",
@@ -1619,7 +1636,7 @@ dependencies = [
  "rand 0.8.8",
  "serde",
  "serde-wasm-bindgen",
- "serde_cbor",
+ "serde_cbor_2",
  "thiserror 1.0.69",
  "wasm-bindgen",
  "wasm-bindgen-console-logger",
@@ -1627,7 +1644,7 @@ dependencies = [
 
 [[package]]
 name = "ic-certification-testing-wasm"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "console_error_panic_hook",
  "ic-certification-testing",
@@ -1818,26 +1835,26 @@ dependencies = [
 
 [[package]]
 name = "ic-http-certification"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "assert_matches",
  "base64 0.22.1",
  "candid",
  "hex",
  "http",
- "ic-certification 4.0.1",
+ "ic-certification 4.0.2",
  "ic-representation-independent-hash",
  "rstest",
  "rstest_reuse",
  "serde",
- "serde_cbor",
+ "serde_cbor_2",
  "thiserror 1.0.69",
  "urlencoding",
 ]
 
 [[package]]
 name = "ic-http-certification-tests"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "assert_matches",
  "candid",
@@ -1915,7 +1932,7 @@ dependencies = [
 
 [[package]]
 name = "ic-representation-independent-hash"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "hex",
  "leb128",
@@ -1924,7 +1941,7 @@ dependencies = [
 
 [[package]]
 name = "ic-response-verification"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "assert_matches",
  "base64 0.22.1",
@@ -1934,7 +1951,7 @@ dependencies = [
  "http",
  "ic-cbor",
  "ic-certificate-verification",
- "ic-certification 4.0.1",
+ "ic-certification 4.0.2",
  "ic-certification-testing",
  "ic-crypto-tree-hash",
  "ic-http-certification",
@@ -1947,7 +1964,6 @@ dependencies = [
  "nom",
  "rstest",
  "serde",
- "serde_cbor",
  "sha2 0.10.9",
  "thiserror 1.0.69",
  "urlencoding",
@@ -1957,24 +1973,24 @@ dependencies = [
 
 [[package]]
 name = "ic-response-verification-test-utils"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "base64 0.22.1",
  "flate2",
  "hex",
- "ic-certification 4.0.1",
+ "ic-certification 4.0.2",
  "ic-certification-testing",
  "ic-http-certification",
  "ic-types",
  "leb128",
  "serde",
- "serde_cbor",
+ "serde_cbor_2",
  "sha2 0.10.9",
 ]
 
 [[package]]
 name = "ic-response-verification-tests"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "anyhow",
  "hex",
@@ -1988,7 +2004,7 @@ dependencies = [
 
 [[package]]
 name = "ic-response-verification-wasm"
-version = "4.0.1"
+version = "4.0.2"
 dependencies = [
  "base64 0.22.1",
  "console_error_panic_hook",
@@ -3330,7 +3346,17 @@ version = "0.11.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2bef2ebfde456fb76bbcf9f59315333decc4fda0b2b44b420243c11e0f5ec1f5"
 dependencies = [
- "half",
+ "half 1.8.3",
+ "serde",
+]
+
+[[package]]
+name = "serde_cbor_2"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "34aec2709de9078e077090abd848e967abab63c9fb3fdb5d4799ad359d8d482c"
+dependencies = [
+ "half 2.7.1",
  "serde",
 ]
 
